@@ -1691,27 +1691,18 @@ def demo_prompt(session: dict[str, Any]) -> str:
     if session["stage"] == "consent":
         return {
             "English": (
-                "I am Medbrief, a rules-based demo, not a clinician. If you "
-                "choose to speak, your browser may send audio to its own "
-                "speech-recognition provider. If you agree, your completed "
-                "answers will be saved locally for staff review. Stopping early "
-                "discards this session. Do you agree to continue? Please say or "
+                "I am Medbrief, preconsultation tool, not a clinician."
+                "Do you agree to continue? Please say or "
                 "type yes or no."
             ),
             "Hindi": (
-                "मैं Medbrief का नियम-आधारित डेमो हूँ, डॉक्टर नहीं। अगर आप "
-                "बोलकर जवाब देते हैं, तो आपका ब्राउज़र ऑडियो अपने भाषण-पहचान "
-                "सेवा प्रदाता को भेज सकता है। सहमत होने पर आपके पूरे किए गए जवाब "
-                "कर्मचारियों की समीक्षा के लिए स्थानीय रूप से सहेजे जाएंगे। बीच में "
-                "रुकने पर सत्र हट जाएगा। क्या आप जारी रखने के लिए सहमत हैं? हाँ "
+                "मैं Medbrief का preconsultation tool हूँ, डॉक्टर नहीं।"
+                "क्या आप जारी रखने के लिए सहमत हैं? हाँ "
                 "या नहीं बोलें या लिखें।"
             ),
             "Marathi": (
-                "मी Medbrief चा नियमांवर आधारित डेमो आहे, डॉक्टर नाही. तुम्ही "
-                "बोलून उत्तर दिल्यास, तुमचा ब्राउझर ऑडिओ स्वतःच्या आवाज-ओळख "
-                "सेवा प्रदात्याकडे पाठवू शकतो. संमती दिल्यास पूर्ण केलेली उत्तरे "
-                "कर्मचाऱ्यांच्या पाहणीसाठी स्थानिकरीत्या जतन होतील. मध्येच "
-                "थांबल्यास सत्र हटवले जाईल. पुढे सुरू ठेवण्यास संमती आहे का? हो "
+                "मी Medbrief चा preconsultation tool आहे, डॉक्टर नाही. "
+                "पुढे सुरू ठेवण्यास संमती आहे का? हो "
                 "किंवा नाही बोला किंवा लिहा."
             ),
         }[session["language"]]
