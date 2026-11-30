@@ -1,8 +1,4 @@
-# Medbrief demo
 
-This folder is an independent demo copy. It does not modify the original
-Medbrief project. It uses SQLite for local persistence and starts without
-MongoDB, an AI key, Python installed on the host, or a `.env` file.
 
 ## Start with Docker
 
