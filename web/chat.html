@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f6fa">
+  <title>Medbrief | Personal assistant</title>
+  <style>
+    :root{
+      --paper:#f2f6fa;--card:#fff;--ink:#13202f;--muted:#637283;--line:#dce5ee;
+      --blue:#1f5fa8;--blue-dark:#164a86;--sage:#e1ecf8;--pill:#12202f;
+      --rose:#a8403a;--rose-bg:#f9ebe8;
+      font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+      color:var(--ink);background:var(--paper);font-synthesis:none
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100svh;background:
+      radial-gradient(ellipse at 90% 0%,#c9dcf266,transparent 34rem),
+      radial-gradient(ellipse at 0% 100%,#f4e1d455,transparent 32rem),var(--paper)}
+    button,select,input{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+    [hidden]{display:none!important}
+    header{height:74px;padding:0 clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .brand{display:flex;align-items:center;gap:10px;font-family:Georgia,"Times New Roman",serif;font-size:25px;letter-spacing:-.03em}
+    .mark{width:34px;height:34px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font:700 22px/1 system-ui}
+    .language select,.department select{min-height:44px;padding:0 36px 0 15px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink)}
+    main{width:min(900px,100%);min-height:calc(100vh - 74px);min-height:calc(100svh - 74px);margin:0 auto;padding:10px clamp(14px,3vw,28px) max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+    .profile{background:#ffffffd9;border:1px solid var(--line);border-radius:22px;padding:15px 19px;box-shadow:0 10px 28px #1b2f4a0b}
+    .profile-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .profile h2{font-size:15px;margin:0;font-weight:650}
+    .ephemeral{font-size:12px;color:var(--muted);white-space:nowrap}
+    .profile-content{font-size:13px;color:var(--muted);line-height:1.55;margin-top:8px}
+    .profile-chip{display:inline-flex;margin:3px 6px 0 0;padding:5px 11px;border-radius:99px;background:var(--sage);color:var(--blue-dark);font-size:12px;font-weight:550}
+    .callback-field{display:grid;grid-template-columns:1fr minmax(150px,210px);align-items:center;gap:12px;margin-top:10px}
+    .callback-field span{font-size:12px;color:var(--muted);line-height:1.4}
+    .callback-field input{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink)}
+    .heading{display:flex;align-items:end;justify-content:space-between;gap:12px}
+    .heading h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(29px,4vw,42px);line-height:1.04;letter-spacing:-.03em;margin:0}
+    .heading p{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 0}
+    .department{display:flex;align-items:center;gap:8px;flex:none;color:var(--muted);font-size:13px}
+    .department select{min-height:40px;border-radius:14px;padding-left:12px}
+    .conversation{flex:1;min-height:220px;max-height:calc(100vh - 360px);max-height:calc(100svh - 360px);background:#ffffffdf;border:1px solid var(--line);border-radius:24px;padding:19px;display:flex;flex-direction:column;box-shadow:0 12px 34px #1b2f4a0b}
+    .conversation-title{font-size:14px;font-weight:650;margin:0 0 10px}
+    .transcript{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+    .empty{color:var(--muted);font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1.4;text-align:center;max-width:22em;margin:auto}
+    .line{max-width:min(86%,620px);padding:11px 15px;border-radius:19px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:15px}
+    .assistant{align-self:flex-start;background:var(--sage);border-bottom-left-radius:5px}
+    .patient{align-self:flex-end;background:var(--pill);color:#fff;border-bottom-right-radius:5px}
+    .composer{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 0}
+    .demo-note{width:min(760px,100%);margin:18px 0;padding:16px 18px;border:2px solid #e8ba65;border-left:8px solid #c97a00;border-radius:16px;background:#fff4d6;color:#5c3e00;font-size:15px;line-height:1.5;box-shadow:0 8px 24px #8f5a0015}
+    .demo-note strong{display:block;font-weight:750;margin-bottom:5px}
+    .demo-note a{display:inline-block;margin-top:8px;color:#164a86;font-weight:700}
+    .demo-button{width:min(620px,100%);min-height:54px;border:0;border-radius:99px;background:var(--pill);color:#fff;font-weight:650}
+    .demo-controls{width:min(620px,100%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+    .demo-controls label{grid-column:1/-1;font-size:13px;font-weight:600}
+    .demo-controls input{min-width:0;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+    .demo-controls button{border:0;border-radius:14px;padding:0 16px;background:var(--blue);color:#fff;font-weight:600}
+    .demo-controls .demo-stop{grid-column:1/-1;background:transparent;color:var(--rose);border:1px solid var(--rose);min-height:42px}
+    body.session-active .consent{display:none}
+    .consent{width:min(620px,100%);display:flex;align-items:flex-start;gap:10px;color:#40546a;font-size:12px;line-height:1.45}
+    .consent input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--blue)}
+    .mic{width:82px;height:82px;border:0;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px #1f5fa833;transition:transform .15s,background .15s,box-shadow .15s}
+    .mic:hover:not(:disabled){background:var(--blue-dark);transform:translateY(-2px);box-shadow:0 11px 26px #1f5fa844}
+    .mic:disabled{background:#b4c1ce;box-shadow:none;cursor:not-allowed}
+    .mic[aria-pressed="true"]{background:var(--rose);box-shadow:0 8px 22px #a8403a33}
+    .mic[aria-pressed="true"]:hover:not(:disabled){background:#8c302b}
+    .mic svg{width:30px;height:30px}
+    .mic.speaking{animation:mic-speaking .8s ease-in-out infinite}
+    @keyframes mic-speaking{
+      0%,100%{transform:scale(1);box-shadow:0 8px 22px #a8403a33}
+      50%{transform:scale(1.09);box-shadow:0 12px 30px #a8403a66}
+    }
+    .mic-copy{font-size:13px;font-weight:600;color:var(--ink);text-align:center}
+    .status{min-height:18px;color:var(--muted);font-size:12px;text-align:center}
+    .status.live{color:var(--blue-dark)}
+    .privacy{margin:0;color:var(--muted);font-size:11px;line-height:1.4;text-align:center;max-width:650px}
+    @media(min-width:700px){
+      main{gap:16px}
+      .profile{padding:17px 22px}
+      .conversation{max-height:calc(100svh - 370px);min-height:280px;padding:22px}
+      .mic{width:88px;height:88px}
+    }
+    @media(max-width:560px){
+      header{height:62px;padding:0 16px}
+      .brand{font-size:23px}
+      main{min-height:calc(100vh - 62px);min-height:calc(100svh - 62px);padding:6px 13px max(12px,env(safe-area-inset-bottom));gap:11px}
+      .profile{padding:12px 14px;border-radius:19px}
+      .callback-field{grid-template-columns:1fr minmax(120px,42%);gap:8px}
+      .heading{align-items:flex-start;flex-direction:column;gap:9px}
+      .heading h1{font-size:31px}
+      .department{width:100%;justify-content:space-between}
+      .department select{flex:1;max-width:70%}
+      .conversation{min-height:160px;max-height:none;padding:14px;border-radius:20px}
+      .empty{font-size:18px}
+      .composer{position:sticky;bottom:0;z-index:2;gap:8px;margin: auto -13px 0;padding:10px 13px max(12px,env(safe-area-inset-bottom));background:linear-gradient(#f2f6faee,#f2f6fa)}
+      .mic{width:92px;height:92px}
+      .mic svg{width:34px;height:34px}
+      .privacy{font-size:10px}
+      body.session-active main{height:calc(100svh - 62px);min-height:0;overflow:hidden}
+      body.session-active .profile{max-height:18svh;overflow:auto;flex:none}
+      body.session-active .heading{display:none}
+      body.session-active .conversation{min-height:0;max-height:none;flex:1;overflow:hidden}
+      body.session-active .transcript{min-height:0}
+      body.session-active .composer{position:static;flex:none;margin:0;padding:4px 0 max(8px,env(safe-area-inset-bottom));background:transparent}
+      body.session-active .callback-field{display:none}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true">+</span>Medbrief</div>
+    <label class="language" for="language">
+      <select id="language" aria-label="Conversation language">
+        <option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option>
+      </select>
+    </label>
+  </header>
+  <main>
+    <section class="profile" aria-label="Patient profile" aria-live="polite">
+      <div class="profile-head">
+        <h2 id="profileTitle">Your profile</h2>
+        <span class="ephemeral" id="profilePrivacy">Saved if completed or staff help is requested</span>
+      </div>
+      <div class="profile-content" id="profile">Your shared details will appear here.</div>
+      <label class="callback-field" for="callbackPhone">
+        <span id="callbackLabel">Optional phone number for staff follow-up</span>
+        <input id="callbackPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="32">
+      </label>
+    </section>
+    <section class="heading" aria-labelledby="pageTitle">
+      <div>
+        <h1 id="pageTitle">How can we help?</h1>
+        <p id="intro">Talk naturally with Medbrief from your own device.</p>
+        <aside class="demo-note" id="demoNote" role="alert" hidden>
+          <strong id="demoNoteTitle">VOICE DEMO — No AI model is configured.</strong>
+          <span id="demoNoteText">You can speak or type, but this demo uses fixed questions and keyword rules rather than natural conversation.</span>
+          <a id="demoPrototypeLink" href="https://medbrief.omkar-op.me" target="_blank" rel="noopener noreferrer">Visit the full prototype</a>
+        </aside>
+      </div>
+      <label class="department" for="specialty">
+        <span id="departmentLabel">Department</span>
+        <select id="specialty">
+          <option>General Medicine</option><option>Orthopaedics</option><option>Dermatology</option><option>Cardiology</option>
+        </select>
+      </label>
+    </section>
+    <section class="conversation" id="conversation" aria-label="Conversation" hidden>
+      <h2 class="conversation-title" id="conversationTitle">Your conversation</h2>
+      <div class="transcript" id="transcript" role="log" aria-live="polite" aria-relevant="additions">
+        <p class="empty" id="empty">Tap the microphone when you are ready to talk with Medbrief.</p>
+      </div>
+    </section>
+    <section class="composer" aria-label="Voice controls">
+      <button class="mic" id="mic" type="button" aria-label="Start conversation" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="mic-copy" id="micCopy">Tap the microphone to start</div>
+      <button class="demo-button" id="demoStart" type="button" hidden>Use typed answers instead</button>
+      <div class="demo-controls" id="demoControls" hidden>
+        <label for="demoReply" id="demoReplyLabel">Your answer</label>
+        <input id="demoReply" maxlength="4000" autocomplete="off" disabled>
+        <button id="demoSend" type="button" disabled>Send</button>
+        <button class="demo-stop" id="demoStop" type="button">Stop and discard incomplete session</button>
+      </div>
+      <div class="consent">
+        <input type="checkbox" id="consent">
+        <label for="consent" id="consentLabel">I understand Medbrief is an AI assistant, not a doctor. I agree my voice and conversation may be processed by an external AI service. If I complete the conversation or request staff help, my profile and transcript will be saved for authorized hospital staff. If I stop or leave before then, the incomplete session will be discarded. Appointment bookings are saved to the hospital calendar.</label>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <p class="privacy" id="privacyNote">Do not use Medbrief for emergencies. Contact hospital staff for urgent help. You can stop at any time by tapping the microphone again.</p>
+    </section>
+  </main>
+  <script src="/demo_voice.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    let demoMode=true,demoSessionId=null,demoVoiceActive=false,demoVoiceToken=0,conversationModeLoaded=false;
+    const demoConsent={
+      en:"This voice demo uses your browser's speech recognition and voice output; your browser may send audio to its own recognition provider. The demo uses fixed questions and keyword rules, not Gemini or another conversation model. Completed answers are saved locally for staff review. Stopping early discards the session. Medbrief is not a doctor.",
+      hi:"इस वॉइस डेमो में आपके ब्राउज़र की आवाज़ पहचान और आवाज़ सुविधा उपयोग होती है; ब्राउज़र ऑडियो अपने पहचान सेवा प्रदाता को भेज सकता है। डेमो तय प्रश्न और कीवर्ड नियम उपयोग करता है, Gemini या अन्य संवाद मॉडल नहीं। पूरी जानकारी कर्मचारियों की समीक्षा के लिए स्थानीय रूप से सहेजी जाती है। बीच में रोकने पर सत्र हटा दिया जाएगा। Medbrief डॉक्टर नहीं है।",
+      mr:"या व्हॉइस डेमोमध्ये ब्राउझरचे भाषण ओळख आणि आवाज सुविधा वापरली जाते; ब्राउझर ऑडिओ स्वतःच्या ओळख सेवा प्रदात्याकडे पाठवू शकतो. डेमो ठरावीक प्रश्न आणि कीवर्ड नियम वापरतो, Gemini किंवा दुसरे संभाषण मॉडेल नाही. पूर्ण उत्तरे कर्मचाऱ्यांच्या पाहणीसाठी स्थानिकरीत्या जतन होतात. मध्येच थांबल्यास सत्र हटवले जाते. Medbrief डॉक्टर नाही."
+    };
+    const demoCopy={
+      en:{intro:"Speak your answers or type them if voice recognition is unavailable.",noteTitle:"VOICE DEMO — No hosted AI key or local model is configured.",notice:"This demo still speaks and hears answers through your browser, but uses fixed questions and simple keyword rules. It will not feel natural and may be less effective than the full prototype. Natural, flexible conversation requires a hosted AI model key or a configured local model. You can start without checking the consent box; I will ask for consent before collecting information.",prototype:"Visit the full prototype",voiceStart:"Start spoken demo",voiceStop:"Stop and discard incomplete session",textStart:"Use typed answers instead",listening:"Listening. Please answer after the question.",noSpeech:"I didn't hear an answer. Listening again…",speechUnavailable:"Browser speech recognition is unavailable. You can type your answers instead.",speechError:"Voice recognition stopped. You can type answers or reload to try again.",replyLabel:"Your answer (speak or type)",consentRequired:"Please agree to the consent notice before starting.",active:"Spoken demo active."},
+      hi:{intro:"बोलकर जवाब दें; आवाज़ पहचान उपलब्ध न हो तो लिखकर जवाब दें।",noteTitle:"वॉइस डेमो — होस्टेड AI key या स्थानीय मॉडल कॉन्फ़िगर नहीं है।",notice:"यह डेमो आपके ब्राउज़र से प्रश्न बोलता और जवाब सुनता है, लेकिन तय प्रश्न और सरल कीवर्ड नियम उपयोग करता है। बातचीत स्वाभाविक नहीं लगेगी और पूरे प्रोटोटाइप से कम प्रभावी हो सकती है। स्वाभाविक बातचीत के लिए होस्टेड AI मॉडल key या कॉन्फ़िगर किया हुआ स्थानीय मॉडल चाहिए। आप सहमति बॉक्स चुने बिना भी शुरू कर सकते हैं; जानकारी लेने से पहले मैं सहमति पूछूँगा।",prototype:"पूरा प्रोटोटाइप देखें",voiceStart:"बोलकर डेमो शुरू करें",voiceStop:"रोकें और अधूरा सत्र हटाएँ",textStart:"लिखकर जवाब दें",listening:"सुन रहे हैं। प्रश्न के बाद जवाब बोलें।",noSpeech:"जवाब सुनाई नहीं दिया। फिर से सुन रहे हैं…",speechUnavailable:"ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। आप जवाब लिख सकते हैं।",speechError:"आवाज़ पहचान रुक गई। जवाब लिखें या फिर से प्रयास करें।",replyLabel:"आपका जवाब (बोलें या लिखें)",consentRequired:"शुरू करने से पहले सहमति दें।",active:"बोलकर डेमो जारी है।"},
+      mr:{intro:"बोलून उत्तर द्या; आवाज ओळख उपलब्ध नसेल तर टाइप करा.",noteTitle:"व्हॉइस डेमो — होस्टेड AI key किंवा स्थानिक मॉडेल कॉन्फिगर केलेले नाही.",notice:"हा डेमो ब्राउझरमधून प्रश्न बोलतो आणि उत्तरे ऐकतो, पण ठरावीक प्रश्न व सोपे कीवर्ड नियम वापरतो. संभाषण नैसर्गिक वाटणार नाही आणि पूर्ण प्रोटोटाइपपेक्षा कमी प्रभावी असू शकते. नैसर्गिक संभाषणासाठी होस्टेड AI मॉडेल key किंवा कॉन्फिगर केलेले स्थानिक मॉडेल आवश्यक आहे. संमतीचा बॉक्स न निवडताही तुम्ही सुरू करू शकता; माहिती गोळा करण्यापूर्वी मी संमती विचारेन.",prototype:"पूर्ण प्रोटोटाइप पहा",voiceStart:"बोलून डेमो सुरू करा",voiceStop:"थांबा आणि अपूर्ण सत्र हटवा",textStart:"टाइप करून उत्तर द्या",listening:"ऐकत आहोत. प्रश्नानंतर उत्तर बोला.",noSpeech:"उत्तर ऐकू आले नाही. पुन्हा ऐकत आहोत…",speechUnavailable:"ब्राउझरमध्ये आवाज ओळख उपलब्ध नाही. तुम्ही उत्तर टाइप करू शकता.",speechError:"आवाज ओळख थांबली. उत्तर टाइप करा किंवा पुन्हा प्रयत्न करा.",replyLabel:"तुमचे उत्तर (बोला किंवा टाइप करा)",consentRequired:"सुरू करण्यापूर्वी संमती द्या.",active:"बोलून डेमो सुरू आहे."}
+    };
+    const voiceErrorCopy={
+      en:{microphoneDenied:"Microphone access is blocked. Allow it in your browser's site settings, then restart.",microphoneUnavailable:"No microphone input is available. Check that the microphone is connected and allowed.",serviceUnavailable:"The browser's speech-recognition service is unavailable. Check your connection or type your answer.",networkRetry:"Speech recognition had a temporary network problem; retrying…",speechNetworkError:"Speech recognition still cannot reach its service. Check your connection or type your answer.",noSpeechFallback:"I couldn't hear your answer after several tries. Type it or check microphone access.",secureContextRequired:"Voice input needs a secure connection. Open this page using HTTPS, then allow microphone access.",speaking:"The assistant is speaking. Please answer when the question finishes."},
+      hi:{microphoneDenied:"माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र की साइट सेटिंग में अनुमति दें, फिर डेमो दोबारा शुरू करें।",microphoneUnavailable:"माइक्रोफ़ोन इनपुट उपलब्ध नहीं है। जांचें कि माइक्रोफ़ोन जुड़ा है और अनुमति दी गई है।",serviceUnavailable:"ब्राउज़र की आवाज़ पहचान सेवा उपलब्ध नहीं है। कनेक्शन जांचें या जवाब टाइप करें।",networkRetry:"आवाज़ पहचान में अस्थायी नेटवर्क समस्या हुई; फिर से कोशिश कर रहे हैं…",speechNetworkError:"आवाज़ पहचान सेवा से संपर्क नहीं हो पा रहा। कनेक्शन जांचें या जवाब टाइप करें।",noSpeechFallback:"कई बार कोशिश के बाद भी जवाब सुनाई नहीं दिया। इसे लिखें या माइक्रोफ़ोन की अनुमति जांचें।",secureContextRequired:"आवाज़ इनपुट के लिए सुरक्षित कनेक्शन चाहिए। HTTPS से पेज खोलें और माइक्रोफ़ोन की अनुमति दें।",speaking:"सहायक बोल रहा है। प्रश्न पूरा होने पर जवाब दें।"},
+      mr:{microphoneDenied:"मायक्रोफोनची परवानगी बंद आहे. ब्राउझरच्या साइट सेटिंग्जमध्ये परवानगी द्या आणि डेमो पुन्हा सुरू करा.",microphoneUnavailable:"मायक्रोफोन इनपुट उपलब्ध नाही. तो जोडलेला आहे आणि परवानगी दिली आहे याची खात्री करा.",serviceUnavailable:"ब्राउझरची आवाज ओळख सेवा उपलब्ध नाही. कनेक्शन तपासा किंवा उत्तर टाइप करा.",networkRetry:"आवाज ओळखीत तात्पुरती नेटवर्क समस्या आली; पुन्हा प्रयत्न करत आहोत…",speechNetworkError:"आवाज ओळख सेवेशी संपर्क होत नाही. कनेक्शन तपासा किंवा उत्तर टाइप करा.",noSpeechFallback:"अनेक प्रयत्नांनंतरही उत्तर ऐकू आले नाही. टाइप करा किंवा मायक्रोफोनची परवानगी तपासा.",secureContextRequired:"आवाज इनपुटसाठी सुरक्षित कनेक्शन आवश्यक आहे. HTTPS वापरून पेज उघडा आणि मायक्रोफोनला परवानगी द्या.",speaking:"सहाय्यक बोलत आहे. प्रश्न पूर्ण झाल्यावर उत्तर द्या."}
+    };
+    const copy = {
+      en:{
+        profile:"Your profile",profilePrivacy:"Saved if completed or staff help is requested",profileEmpty:"Your shared details will appear here.",callback:"Optional phone number for staff follow-up",
+        title:"Hello, welcome to Medbrief",intro:"Tap the microphone to begin. If you have not consented yet, the assistant will ask first.",department:"Department",
+        conversation:"Your conversation",empty:"Your conversation will appear here.",
+        consent:"check to give consent now. If left unchecked, Medbrief will ask for consent before collecting information. Your voice is still processed by an external AI service for that consent question; do not share other personal or health details unless you agree. Medbrief is an AI assistant, not a doctor. By checking this box, I agree my voice and conversation may be processed by an external AI service. If I complete the conversation or request staff help, my profile, transcript, and any phone number I provide will be saved for authorized hospital staff. If I stop or leave before then, the incomplete session will be discarded. Staff are not notified automatically; I must contact them directly for urgent help. Appointment bookings are saved to the hospital calendar.",
+        consentHint:"Tap to start; the assistant will ask for consent if needed",start:"Tap the microphone to start",stop:"Tap the microphone to end",starting:"Connecting securely…",listening:"Listening. Speak when ready.",ending:"Ending your session…",
+        stopped:"Session stopped before completion. Your incomplete profile and conversation were discarded.",consentDeclined:"Consent was declined. No profile or health details were collected or saved.",saved:"Conversation completed. Your profile and transcript were saved for authorized hospital staff.",escalated:"Your request for staff help was saved for authorized hospital staff.",permission:"Allow microphone access to start.",failed:"Could not connect. Please try again or contact hospital staff.",
+        escalation:"Your request is flagged for staff, but they are not notified automatically. Contact them directly for immediate help.",
+        safety:"Do not use Medbrief for emergencies. Contact hospital staff for urgent help. You can stop at any time by tapping the microphone again.",
+        micStart:"Start conversation",micStop:"Stop conversation",language:"Conversation language",
+        labels:{name:"Name",age:"Age",gender:"Gender",phone_number:"Phone",height:"Height",weight:"Weight",preferred_language:"Language",primary_complaint:"Reason",symptoms:"Symptoms",duration:"Duration",medical_history:"Medical history",current_medications:"Medications",known_allergies:"Allergies",allergy_status:"Allergy status"}
+      },
+      hi:{
+        profile:"आपकी प्रोफ़ाइल",profilePrivacy:"पूरी होने या मदद माँगने पर सहेजी जाएगी",profileEmpty:"आपके साझा किए गए विवरण यहाँ दिखाई देंगे।",callback:"कर्मचारियों के फ़ॉलो-अप के लिए वैकल्पिक फ़ोन नंबर",
+        title:"नमस्ते, Medbrief में आपका स्वागत है",intro:"शुरू करने के लिए माइक्रोफ़ोन टैप करें। सहमति नहीं दी है, तो सहायक पहले पूछेगा।",department:"विभाग",
+        conversation:"आपकी बातचीत",empty:"आपकी बातचीत यहाँ दिखाई देगी।",
+        consent:"वैकल्पिक: अभी सहमति देने के लिए इसे चुनें। नहीं चुनने पर जानकारी लेने से पहले Medbrief बातचीत में सहमति पूछेगा। सहमति पूछने के लिए आपकी आवाज़ बाहरी AI सेवा द्वारा संसाधित होगी; सहमत होने तक अन्य निजी या स्वास्थ्य जानकारी साझा न करें। Medbrief डॉक्टर नहीं, AI सहायक है। इसे चुनकर मैं सहमत हूँ कि मेरी आवाज़ और बातचीत बाहरी AI सेवा द्वारा संसाधित की जा सकती है। बातचीत पूरी करने या मदद माँगने पर मेरी प्रोफ़ाइल, रिकॉर्ड और दिया गया फ़ोन नंबर अधिकृत कर्मचारियों के लिए सहेजा जाएगा। उससे पहले रुकने पर अधूरा सत्र हटा दिया जाएगा। कर्मचारियों को अपने-आप सूचना नहीं मिलती; तत्काल मदद के लिए उनसे सीधे संपर्क करें। अपॉइंटमेंट कैलेंडर में सहेजे जाते हैं।",
+        consentHint:"शुरू करें; ज़रूरत होने पर सहायक सहमति पूछेगा",start:"शुरू करने के लिए माइक्रोफ़ोन टैप करें",stop:"समाप्त करने के लिए माइक्रोफ़ोन टैप करें",starting:"सुरक्षित रूप से जुड़ रहे हैं…",listening:"सुन रहे हैं। तैयार होने पर बोलें।",ending:"सत्र समाप्त हो रहा है…",
+        stopped:"बातचीत पूरी होने से पहले सत्र रोक दिया गया। आपकी अधूरी प्रोफ़ाइल और बातचीत हटा दी गई।",consentDeclined:"सहमति नहीं दी गई। कोई प्रोफ़ाइल या स्वास्थ्य जानकारी ली या सहेजी नहीं गई।",saved:"बातचीत पूरी हो गई। आपकी प्रोफ़ाइल और रिकॉर्ड अधिकृत अस्पताल कर्मचारियों के लिए सहेजा गया।",escalated:"कर्मचारी सहायता का आपका अनुरोध अधिकृत कर्मचारियों के लिए सहेजा गया।",permission:"शुरू करने के लिए माइक्रोफ़ोन की अनुमति दें।",failed:"कनेक्ट नहीं हो सका। फिर से प्रयास करें या अस्पताल कर्मचारियों से संपर्क करें।",
+        escalation:"आपका अनुरोध कर्मचारियों के लिए दर्ज है, लेकिन उन्हें अपने-आप सूचना नहीं मिलती। तत्काल मदद के लिए उनसे सीधे संपर्क करें।",
+        safety:"आपात स्थिति में Medbrief का उपयोग न करें। तुरंत अस्पताल कर्मचारियों से मदद लें। माइक्रोफ़ोन फिर से टैप करके कभी भी रुकें।",
+        micStart:"बातचीत शुरू करें",micStop:"बातचीत रोकें",language:"बातचीत की भाषा",
+        labels:{name:"नाम",age:"उम्र",gender:"लिंग",phone_number:"फ़ोन",height:"ऊँचाई",weight:"वज़न",preferred_language:"भाषा",primary_complaint:"कारण",symptoms:"लक्षण",duration:"अवधि",medical_history:"चिकित्सा इतिहास",current_medications:"दवाएँ",known_allergies:"एलर्जी",allergy_status:"एलर्जी की स्थिति"}
+      },
+      mr:{
+        profile:"तुमची प्रोफाइल",profilePrivacy:"पूर्ण झाल्यावर किंवा मदत मागितल्यावर जतन",profileEmpty:"तुम्ही दिलेली माहिती येथे दिसेल.",callback:"कर्मचाऱ्यांच्या फॉलो-अपसाठी ऐच्छिक फोन नंबर",
+        title:"नमस्कार, Medbrief मध्ये आपले स्वागत आहे",intro:"सुरू करण्यासाठी मायक्रोफोन टॅप करा. संमती दिली नसेल तर सहाय्यक आधी विचारेल.",department:"विभाग",
+        conversation:"तुमचे संभाषण",empty:"तुमचे संभाषण येथे दिसेल.",
+        consent:"ऐच्छिक: आत्ताच संमती देण्यासाठी हे निवडा. निवडले नाही तर माहिती घेण्यापूर्वी Medbrief संभाषणात संमती विचारेल. संमती विचारण्यासाठी तुमचा आवाज बाह्य AI सेवेद्वारे प्रक्रिया केला जाईल; संमती देईपर्यंत इतर वैयक्तिक किंवा आरोग्यविषयक माहिती सांगू नका. Medbrief डॉक्टर नसून AI सहाय्यक आहे. हे निवडून मी सहमत आहे की माझा आवाज आणि संभाषण बाह्य AI सेवेद्वारे प्रक्रिया केले जाऊ शकते. संभाषण पूर्ण केल्यावर किंवा मदत मागितल्यावर माझी प्रोफाइल, संभाषणाचा मजकूर आणि दिलेला फोन नंबर अधिकृत कर्मचाऱ्यांसाठी जतन केला जाईल. त्याआधी थांबल्यास अपूर्ण सत्र हटवले जाईल. कर्मचाऱ्यांना आपोआप सूचना मिळत नाही; तातडीच्या मदतीसाठी त्यांच्याशी थेट संपर्क साधा. अपॉइंटमेंट कॅलेंडरमध्ये जतन होतात.",
+        consentHint:"सुरू करा; गरज असल्यास सहाय्यक संमती विचारेल",start:"सुरू करण्यासाठी मायक्रोफोन टॅप करा",stop:"समाप्त करण्यासाठी मायक्रोफोन टॅप करा",starting:"सुरक्षितपणे जोडत आहोत…",listening:"ऐकत आहोत. तयार झाल्यावर बोला.",ending:"तुमचे सत्र समाप्त होत आहे…",
+        stopped:"संभाषण पूर्ण होण्यापूर्वी सत्र थांबवले. तुमची अपूर्ण प्रोफाइल आणि संभाषण हटवले गेले.",consentDeclined:"संमती दिली नाही. प्रोफाइल किंवा आरोग्यविषयक माहिती घेतली किंवा जतन केली नाही.",saved:"संभाषण पूर्ण झाले. तुमची प्रोफाइल आणि मजकूर अधिकृत रुग्णालय कर्मचाऱ्यांसाठी जतन केला गेला.",escalated:"कर्मचारी मदतीची तुमची विनंती अधिकृत कर्मचाऱ्यांसाठी जतन केली गेली.",permission:"सुरू करण्यासाठी मायक्रोफोनची परवानगी द्या.",failed:"जोडणी झाली नाही. पुन्हा प्रयत्न करा किंवा रुग्णालय कर्मचाऱ्यांशी संपर्क साधा.",
+        escalation:"तुमची विनंती कर्मचाऱ्यांसाठी नोंदवली आहे, पण त्यांना आपोआप सूचना मिळत नाही. तातडीच्या मदतीसाठी त्यांच्याशी थेट संपर्क साधा.",
+        safety:"आणीबाणीच्या वेळी Medbrief वापरू नका. तातडीच्या मदतीसाठी रुग्णालय कर्मचाऱ्यांशी संपर्क साधा. मायक्रोफोन पुन्हा टॅप करून कधीही थांबा.",
+        micStart:"संभाषण सुरू करा",micStop:"संभाषण थांबवा",language:"संभाषणाची भाषा",
+        labels:{name:"नाव",age:"वय",gender:"लिंग",phone_number:"फोन",height:"उंची",weight:"वजन",preferred_language:"भाषा",primary_complaint:"कारण",symptoms:"लक्षणे",duration:"कालावधी",medical_history:"वैद्यकीय इतिहास",current_medications:"औषधे",known_allergies:"अॅलर्जी",allergy_status:"अॅलर्जीची स्थिती"}
+      }
+    };
+    let socket, audioContext, mediaStream, workletNode, sessionId, nextPlayTime=0, stopTimer, starting=false, speakingSources=0;
+    let liveTranscriptLines={};
+    function currentCopy(){return copy[$("language").value];}
+    function applyLanguage(){
+      const dict=currentCopy();
+      document.documentElement.lang=$("language").value;
+      $("language").setAttribute("aria-label",dict.language);
+      $("profileTitle").textContent=dict.profile;
+      $("profilePrivacy").textContent=dict.profilePrivacy;
+      $("callbackLabel").textContent=dict.callback;
+      $("pageTitle").textContent=dict.title;
+      $("intro").textContent=dict.intro;
+      $("departmentLabel").textContent=dict.department;
+      $("conversationTitle").textContent=dict.conversation;
+      $("consentLabel").textContent=dict.consent;
+      if(demoMode){
+        const demo=demoCopy[$("language").value];
+        $("consentLabel").textContent=demoConsent[$("language").value];
+        $("intro").textContent=demo.intro;
+        $("demoNoteTitle").textContent=demo.noteTitle;
+        $("demoNoteText").textContent=demo.notice;
+        $("demoPrototypeLink").textContent=demo.prototype;
+        $("demoStart").textContent=demo.textStart;
+        $("demoReplyLabel").textContent=demo.replyLabel;
+      }
+      $("privacyNote").textContent=dict.safety;
+      if($("empty"))$("empty").textContent=dict.empty;
+      if(!$("profile").dataset.hasValues)$("profile").textContent=dict.profileEmpty;
+      updateMicState();
+    }
+    function updateMicState(){
+      const active=Boolean(socket)||Boolean(demoSessionId);
+      const canStartWithoutCheckbox=conversationModeLoaded;
+      $("mic").disabled=starting||(!active&&!$("consent").checked&&!canStartWithoutCheckbox);
+      $("demoStart").disabled=starting||active||(!$("consent").checked&&!canStartWithoutCheckbox);
+      $("consent").disabled=starting||active;
+      $("callbackPhone").disabled=starting||active;
+      $("mic").setAttribute("aria-pressed",String(active));
+      const demo=demoCopy[$("language").value];
+      $("mic").setAttribute("aria-label",demoMode?(active?demo.voiceStop:demo.voiceStart):(active?currentCopy().micStop:currentCopy().micStart));
+      $("micCopy").textContent=demoMode?(active?demo.voiceStop:demo.voiceStart):($("consent").checked?currentCopy().start:currentCopy().consentHint);
+      $("specialty").disabled=active;
+      $("language").disabled=active;
+    }
+    $("consent").addEventListener("change",updateMicState);
+    $("language").addEventListener("change",applyLanguage);
+    function addLine(speaker,text){
+      const box=$("transcript");const empty=$("empty");if(empty)empty.remove();
+      const liveLine=liveTranscriptLines[speaker];
+      if(liveLine){
+        liveLine.textContent=text;
+        delete liveTranscriptLines[speaker];
+        box.scrollTop=box.scrollHeight;
+        return;
+      }
+      const line=document.createElement("div");line.className="line "+(speaker==="PATIENT"?"patient":"assistant");line.textContent=text;
+      box.append(line);box.scrollTop=box.scrollHeight;
+    }
+    function updateLiveLine(speaker,text){
+      if(!text)return;
+      const box=$("transcript");const empty=$("empty");if(empty)empty.remove();
+      let line=liveTranscriptLines[speaker];
+      if(!line){
+        line=document.createElement("div");
+        line.className="line "+(speaker==="PATIENT"?"patient":"assistant");
+        liveTranscriptLines[speaker]=line;
+        box.append(line);
+      }
+      line.textContent=text;
+      box.scrollTop=box.scrollHeight;
+    }
+    function renderProfile(patient={},intake={}){
+      const profile=$("profile");profile.replaceChildren();profile.dataset.hasValues="";
+      const values={...patient,...intake};let count=0;
+      for(const [key,value] of Object.entries(values)){
+        if(value===null||value===undefined||value===""||key==="missing_information"||key==="uncertain_information")continue;
+        const chip=document.createElement("span");chip.className="profile-chip";
+        const label=currentCopy().labels[key]||key.replaceAll("_"," ");
+        chip.textContent=`${label}: ${Array.isArray(value)?value.join(", "):value}`;
+        profile.append(chip);count++;
+      }
+      if(!count){profile.textContent=currentCopy().profileEmpty;delete profile.dataset.hasValues;}
+    }
+    function pcm16(samples){
+      const buffer=new ArrayBuffer(samples.length*2),view=new DataView(buffer);
+      for(let i=0;i<samples.length;i++){const value=Math.max(-1,Math.min(1,samples[i]));view.setInt16(i*2,value<0?value*32768:value*32767,true);}
+      return buffer;
+    }
+    function playPcm(buffer){
+      if(!audioContext)return;
+      const input=new Int16Array(buffer.slice(0,buffer.byteLength&~1));
+      const audio=audioContext.createBuffer(1,input.length,24000),channel=audio.getChannelData(0);
+      for(let i=0;i<input.length;i++)channel[i]=input[i]/32768;
+      const source=audioContext.createBufferSource();source.buffer=audio;source.connect(audioContext.destination);
+      const start=Math.max(audioContext.currentTime,nextPlayTime);
+      speakingSources++;
+      $("mic").classList.add("speaking");
+      source.onended=()=>{
+        speakingSources=Math.max(0,speakingSources-1);
+        if(!speakingSources)$("mic").classList.remove("speaking");
+      };
+      source.start(start);nextPlayTime=start+audio.duration;
+    }
+    function stopMicrophone(){
+      if(workletNode){workletNode.disconnect();workletNode=null;}
+      if(mediaStream){mediaStream.getTracks().forEach(track=>track.stop());mediaStream=null;}
+      if(audioContext){audioContext.close();audioContext=null;}
+      speakingSources=0;$("mic").classList.remove("speaking");
+    }
+    async function startSession(){
+      if(demoMode)return;
+      if(socket)return;
+      starting=true;updateMicState();$("status").textContent=currentCopy().starting;
+      $("status").classList.remove("live");
+      $("transcript").replaceChildren();
+      const empty=document.createElement("p");empty.id="empty";empty.className="empty";empty.textContent=currentCopy().empty;$("transcript").append(empty);
+      liveTranscriptLines={};
+      $("profile").textContent=currentCopy().profileEmpty;delete $("profile").dataset.hasValues;
+      try{
+        audioContext=new (window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
+        mediaStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+        const processor=`
+          class MedbriefProcessor extends AudioWorkletProcessor {
+            process(inputs) {
+              const samples=inputs[0]&&inputs[0][0];if(!samples)return true;
+              const step=sampleRate/16000,out=new Float32Array(Math.floor(samples.length/step));
+              for(let i=0;i<out.length;i++){
+                const start=Math.floor(i*step),end=Math.min(samples.length,Math.max(start+1,Math.floor((i+1)*step)));
+                let sum=0;for(let j=start;j<end;j++)sum+=samples[j];out[i]=sum/(end-start);
+              }
+              this.port.postMessage(out,[out.buffer]);return true;
+            }
+          }
+          registerProcessor("medbrief-processor",MedbriefProcessor);
+        `;
+        const moduleUrl=URL.createObjectURL(new Blob([processor],{type:"text/javascript"}));
+        try{await audioContext.audioWorklet.addModule(moduleUrl);}finally{URL.revokeObjectURL(moduleUrl);}
+        const source=audioContext.createMediaStreamSource(mediaStream);
+        workletNode=new AudioWorkletNode(audioContext,"medbrief-processor");
+        workletNode.port.onmessage=event=>{if(socket&&socket.readyState===WebSocket.OPEN)socket.send(pcm16(event.data));};
+        source.connect(workletNode);
+        const scheme=location.protocol==="https:"?"wss:":"ws:";
+        const current=new WebSocket(`${scheme}//${location.host}/ws/personal`);
+        socket=current;starting=false;current.binaryType="arraybuffer";
+        $("micCopy").textContent=currentCopy().starting;
+        current.onopen=()=>{
+          const language=$("language").value;
+          const patient={preferred_language:{en:"English",hi:"Hindi",mr:"Marathi"}[language]};
+          const phoneNumber=$("callbackPhone").value.trim();
+          if(phoneNumber&&$("consent").checked)patient.phone_number=phoneNumber;
+          current.send(JSON.stringify({type:"identity",consent:$("consent").checked,language,specialty:$("specialty").value,patient}));
+        };
+        current.onmessage=event=>{
+          if(typeof event.data!=="string"){playPcm(event.data);return;}
+          let message;try{message=JSON.parse(event.data);}catch{finish(currentCopy().failed,current);return;}
+          if(message.type==="ready"){
+            sessionId=message.session_id;$("status").textContent=currentCopy().listening;$("status").classList.add("live");
+            $("conversation").hidden=false;document.body.classList.add("session-active");
+            $("micCopy").textContent=currentCopy().stop;updateMicState();
+          }
+          if(message.type==="transcript")addLine(message.speaker,message.text);
+          if(message.type==="transcript_delta")updateLiveLine(message.speaker,message.text);
+          if(message.type==="patient_data")renderProfile(message.patient||{},message.intake||{});
+          if(message.type==="escalation")$("status").textContent=currentCopy().escalation;
+          if(message.type==="error"){
+            if(String(message.message||"").includes("GEMINI_API_KEY")){
+              demoMode=true;finish("",current);
+              configureConversationMode().then(()=>{
+                $("status").textContent="Natural voice is unavailable without a Gemini key. The guided text demo is ready.";
+              });
+            }else finish(message.message||currentCopy().failed,current);
+          }
+          if(message.type==="ended"){
+            const endMessage=message.reason==="consent_declined"
+              ?currentCopy().consentDeclined
+              :message.saved
+                ?(message.needs_human?currentCopy().escalated:currentCopy().saved)
+                :currentCopy().stopped;
+            finish(endMessage,current);
+          }
+        };
+        current.onerror=()=>finish(currentCopy().failed,current);
+        current.onclose=()=>{if(socket===current)finish(sessionId?currentCopy().stopped:"",current);};
+        updateMicState();
+      }catch(error){
+        console.error(error);finish(error&&error.name==="NotAllowedError"?currentCopy().permission:currentCopy().failed);
+      }
+    }
+    function finish(message,current=socket){
+      if(stopTimer){clearTimeout(stopTimer);stopTimer=undefined;}
+      stopDemoVoice();
+      starting=false;stopMicrophone();sessionId=null;
+      document.body.classList.remove("session-active");
+      if(current&&socket===current){
+        socket=null;
+        if(current.readyState===WebSocket.OPEN||current.readyState===WebSocket.CONNECTING)current.close();
+      }else if(!current){socket=null;}
+      $("status").textContent=message||"";
+      $("status").classList.remove("live");
+      $("micCopy").textContent=currentCopy().start;
+      updateMicState();
+    }
+    function stopSession(){
+      if(!socket)return;
+      $("status").textContent=currentCopy().ending;$("status").classList.remove("live");
+      $("mic").disabled=true;
+      stopMicrophone();
+      if(socket.readyState===WebSocket.OPEN){
+        socket.send(JSON.stringify({type:"stop"}));
+        stopTimer=setTimeout(()=>finish(currentCopy().stopped),3000);
+      }else finish(currentCopy().stopped);
+    }
+    async function demoRequest(url,body){
+      const options={method:"POST"};
+      if(body!==null){options.headers={"Content-Type":"application/json"};options.body=JSON.stringify(body);}
+      const response=await fetch(url,options);
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.detail||"The demo request could not be completed.");
+      return data;
+    }
+    function showDemoLine(speaker,text){
+      if(!text)return;
+      const box=$("transcript");const empty=$("empty");if(empty)empty.remove();
+      const line=document.createElement("div");line.className="line "+(speaker==="PATIENT"?"patient":"assistant");line.textContent=text;
+      box.append(line);box.scrollTop=box.scrollHeight;
+    }
+    function renderDemoProfile(patient={},intake={}){
+      renderProfile(patient,intake);
+    }
+    function stopDemoVoice(){
+      demoVoiceActive=false;demoVoiceToken++;
+      window.MedbriefDemoVoice.cancel();
+      $("mic").classList.remove("speaking");
+    }
+    async function speakDemo(text){
+      $("status").textContent=voiceErrorCopy[$("language").value].speaking;
+      $("mic").classList.add("speaking");
+      const spoke=await window.MedbriefDemoVoice.speak(text,$("language").value);
+      $("mic").classList.remove("speaking");
+      return spoke;
+    }
+    async function runDemoVoiceLoop(){
+      const token=++demoVoiceToken;
+      const demo=demoCopy[$("language").value];
+      let networkFailures=0;
+      let noSpeechAttempts=0;
+      while(demoVoiceActive&&demoSessionId&&token===demoVoiceToken){
+        try{
+          $("status").textContent=demo.listening;
+          $("mic").classList.add("speaking");
+          const answer=await window.MedbriefDemoVoice.listenOnce($("language").value,interim=>{
+            $("status").textContent=interim?`${demo.listening} ${interim}`:demo.listening;
+          });
+          $("mic").classList.remove("speaking");
+          if(!demoVoiceActive||!demoSessionId||token!==demoVoiceToken)break;
+          networkFailures=0;
+          noSpeechAttempts=0;
+          $("demoReply").value=answer;
+          await sendDemoReply(answer);
+        }catch(error){
+          $("mic").classList.remove("speaking");
+          if(!demoVoiceActive||!demoSessionId||token!==demoVoiceToken)break;
+          if(error.code==="no-speech"||error.message==="no-speech"){
+            noSpeechAttempts++;
+            if(noSpeechAttempts>=3){
+              const errorCopy=voiceErrorCopy[$("language").value];
+              stopDemoVoice();
+              $("demoReply").disabled=false;$("demoSend").disabled=false;
+              $("status").textContent=errorCopy.noSpeechFallback;
+              updateMicState();
+              break;
+            }
+            $("status").textContent=demo.noSpeech;
+            await new Promise(resolve=>setTimeout(resolve,700));
+            continue;
+          }
+          const code=error.code||error.message;
+          const errorCopy=voiceErrorCopy[$("language").value];
+          if(code==="network"&&networkFailures<2){
+            networkFailures++;
+            $("status").textContent=errorCopy.networkRetry;
+            await new Promise(resolve=>setTimeout(resolve,1000));
+            continue;
+          }
+          stopDemoVoice();
+          $("demoReply").disabled=false;$("demoSend").disabled=false;
+          $("status").textContent=code==="not-allowed"?errorCopy.microphoneDenied:code==="audio-capture"?errorCopy.microphoneUnavailable:code==="service-not-allowed"?errorCopy.serviceUnavailable:code==="network"?errorCopy.speechNetworkError:code==="secure-context-required"?errorCopy.secureContextRequired:demo.speechError;
+          updateMicState();
+        }
+      }
+    }
+    async function activateDemo(data,voiceRequested){
+      demoSessionId=data.session_id;
+      $("conversation").hidden=false;document.body.classList.add("session-active");
+      $("demoStart").hidden=true;$("demoControls").hidden=false;
+      $("consent").disabled=true;$("callbackPhone").disabled=true;$("specialty").disabled=true;$("language").disabled=true;
+      const voice=window.MedbriefDemoVoice;
+      demoVoiceActive=voiceRequested&&voice.supportsRecognition();
+      $("demoReply").disabled=demoVoiceActive;$("demoSend").disabled=demoVoiceActive;
+      showDemoLine("ASSISTANT",data.message);renderDemoProfile(data.patient,data.intake);
+      updateMicState();
+      if(voiceRequested){
+        const language=$("language").value;
+        if(demoVoiceActive){
+          const permission=await voice.microphonePermission();
+          if(!demoVoiceActive||!demoSessionId)return;
+          if(permission==="denied"){
+            demoVoiceActive=false;
+            $("status").textContent=voiceErrorCopy[language].microphoneDenied;
+            $("demoReply").disabled=false;$("demoSend").disabled=false;$("demoReply").focus();
+            return;
+          }
+        }
+        $("status").textContent=demoVoiceActive?demoCopy[language].active:demoCopy[language].speechUnavailable;
+        if(voice.canSpeak())await speakDemo(data.message);
+        if(demoVoiceActive&&demoSessionId)await runDemoVoiceLoop();
+        else{$("demoReply").disabled=false;$("demoSend").disabled=false;$("demoReply").focus();}
+      }else{
+        $("status").textContent="Text demo active. Type one answer at a time.";
+        $("demoReply").disabled=false;$("demoSend").disabled=false;$("demoReply").focus();
+      }
+    }
+    async function startDemoSession(voiceRequested){
+      if(demoSessionId||starting)return;
+      starting=true;updateMicState();$("demoStart").disabled=true;
+      $("transcript").replaceChildren();
+      const empty=document.createElement("p");empty.id="empty";empty.className="empty";empty.textContent=currentCopy().empty;$("transcript").append(empty);
+      $("profile").textContent=currentCopy().profileEmpty;delete $("profile").dataset.hasValues;
+      try{
+        const language=$("language").value;
+        const patient={preferred_language:{en:"English",hi:"Hindi",mr:"Marathi"}[language]};
+        const phoneNumber=$("callbackPhone").value.trim();
+        if(phoneNumber&&$("consent").checked)patient.phone_number=phoneNumber;
+        const data=await demoRequest("/api/demo/sessions",{
+          consent:$("consent").checked,language,specialty:$("specialty").value,patient
+        });
+        starting=false;
+        await activateDemo(data,voiceRequested);
+      }catch(error){starting=false;$("status").textContent=error.message;$("demoStart").disabled=false;updateMicState();}
+    }
+    $("demoStart").addEventListener("click",()=>startDemoSession(false));
+    async function sendDemoReply(answerText){
+      const input=$("demoReply"),value=typeof answerText==="string"?answerText:input.value.trim();
+      if(!demoSessionId||!value)return;
+      $("demoSend").disabled=true;input.disabled=true;
+      try{
+        const data=await demoRequest(`/api/demo/sessions/${encodeURIComponent(demoSessionId)}/messages`,{message:value});
+        showDemoLine("PATIENT",value);showDemoLine("ASSISTANT",data.message);
+        renderDemoProfile(data.patient,data.intake);input.value="";
+        if(data.complete){
+          stopDemoVoice();
+          demoSessionId=null;$("demoControls").hidden=true;document.body.classList.remove("session-active");
+          $("status").textContent=data.saved?"Completed session saved locally for staff review.":"Consent was declined; nothing was saved.";
+          $("demoStart").disabled=false;$("demoStart").hidden=false;
+          $("consent").disabled=false;$("callbackPhone").disabled=false;$("specialty").disabled=false;$("language").disabled=false;
+          updateMicState();
+        }else if(demoVoiceActive&&window.MedbriefDemoVoice.canSpeak()){
+          await speakDemo(data.message);
+        }
+      }catch(error){
+        if(demoVoiceActive)stopDemoVoice();
+        input.value=value;$("status").textContent=error.message;
+      }finally{
+        if(demoSessionId){
+          input.disabled=demoVoiceActive;$("demoSend").disabled=demoVoiceActive;
+          if(!demoVoiceActive)input.focus();
+        }
+      }
+    }
+    $("demoSend").addEventListener("click",sendDemoReply);
+    $("demoReply").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();sendDemoReply();}});
+    async function stopDemoSession(){
+      if(!demoSessionId)return;
+      stopDemoVoice();
+      try{await demoRequest(`/api/demo/sessions/${encodeURIComponent(demoSessionId)}/stop`,null);}
+      catch(error){$("demoReply").disabled=false;$("demoSend").disabled=false;$("status").textContent=error.message;return;}
+      demoSessionId=null;$("demoControls").hidden=true;document.body.classList.remove("session-active");
+      $("status").textContent="Session stopped. The incomplete conversation was discarded.";
+      $("demoStart").disabled=false;$("demoStart").hidden=false;
+      $("consent").disabled=false;$("callbackPhone").disabled=false;$("specialty").disabled=false;$("language").disabled=false;
+      $("demoReply").disabled=true;$("demoSend").disabled=true;updateMicState();
+    }
+    $("demoStop").addEventListener("click",stopDemoSession);
+    $("mic").addEventListener("click",()=>{
+      if(demoMode){
+        if(demoSessionId)stopDemoSession();
+        else startDemoSession(true);
+      }else if(socket)stopSession();
+      else startSession();
+    });
+    async function configureConversationMode(){
+      try{
+        const response=await fetch("/healthz",{cache:"no-store"});if(!response.ok)return;
+        const config=await response.json();
+        demoMode=config.conversation_mode==="demo";
+        conversationModeLoaded=true;
+        if(demoMode){
+          $("mic").hidden=false;$("micCopy").hidden=false;$("demoNote").hidden=false;$("demoStart").hidden=false;
+          $("callbackPhone").disabled=false;
+        }else{
+          $("demoNote").hidden=true;$("demoStart").hidden=true;
+        }
+        applyLanguage();
+      }catch(error){
+        demoMode=true;conversationModeLoaded=true;$("mic").hidden=false;$("micCopy").hidden=false;$("demoNote").hidden=false;
+        $("demoStart").hidden=false;applyLanguage();
+        console.error("Could not read conversation mode.",error);
+      }
+    }
+    applyLanguage();
+    configureConversationMode();
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+name: medbrief
+
+services:
+  medbrief:
+    image: medbrief:latest
+    build: .
+    ports:
+      - "${MEDBRIEF_PORT:-${CLINICVOICE_PORT:-8000}}:8000"
+    environment:
+      DATABASE_PATH: /app/data/medbrief.sqlite3
+      STAFF_USERNAME: ${STAFF_USERNAME:-admin}
+      STAFF_PASSWORD: ${STAFF_PASSWORD:-admin123}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash-native-audio-preview-12-2025}
+      HOSPITAL_ID: ${HOSPITAL_ID:-demo-hospital}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+      APPOINTMENT_TIMEZONE: ${APPOINTMENT_TIMEZONE:-Asia/Kolkata}
+      APPOINTMENT_START_TIME: ${APPOINTMENT_START_TIME:-09:00}
+      APPOINTMENT_END_TIME: ${APPOINTMENT_END_TIME:-17:00}
+      APPOINTMENT_SLOT_MINUTES: ${APPOINTMENT_SLOT_MINUTES:-30}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

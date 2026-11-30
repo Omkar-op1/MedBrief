@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f6fa">
+  <title>Medbrief | Staff workspace</title>
+  <style>
+    :root{
+      --paper:#f2f6fa;--card:#ffffff;--ink:#13202f;--muted:#637283;--line:#dce5ee;--green:#1f5fa8;--green-d:#164a86;--sage:#e1ecf8;--pill:#12202f;--rose:#a8403a;--rose-bg:#f9ebe8;--sand:#f3e6dc;
+      --serif:"Newsreader","Iowan Old Style","Palatino Linotype",Georgia,serif;
+      font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none
+    }
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--paper)}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+    [hidden]{display:none!important}
+    .brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:26px;letter-spacing:-.02em}
+    .mark{width:34px;height:34px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none}
+    /* login */
+    .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;position:relative;overflow:hidden}
+    .login-wrap::before{content:"";position:absolute;width:520px;height:460px;right:-120px;top:-120px;background:#c9dcf2;border-radius:58% 42% 61% 39%/45% 55% 45% 55%;filter:blur(50px);opacity:.85}
+    .login-wrap::after{content:"";position:absolute;width:460px;height:400px;left:-140px;bottom:-130px;background:#f4e1d4;border-radius:41% 59% 38% 62%/58% 41% 59% 42%;filter:blur(50px);opacity:.8}
+    .login-card{position:relative;z-index:1;width:min(430px,100%);background:var(--card);border:1px solid var(--line);border-radius:32px;padding:clamp(26px,5vw,42px);box-shadow:0 24px 60px #1b2f4a14}
+    .login-card .brand{margin-bottom:28px}
+    .login-card h1{font-family:var(--serif);font-weight:400;font-size:40px;letter-spacing:-.03em;line-height:1.05;margin:0 0 10px}
+    .login-card p{color:var(--muted);line-height:1.55;margin:0 0 10px}
+    .demo-login{margin-top:16px!important;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);font-size:13px}
+    .field{display:grid;gap:7px;margin:16px 0}
+    .field label{font-size:14px;font-weight:600}
+    .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--paper);color:var(--ink);min-height:48px}
+    .primary{border:0;border-radius:99px;padding:0 24px;min-height:48px;background:var(--green);color:#fff;font-weight:600;transition:background .15s}
+    .primary:hover{background:var(--green-d)}
+    .login-card .primary{width:100%;margin-top:8px;min-height:54px;background:var(--pill)}
+    .login-card .primary:hover{background:#0a1420}
+    .secondary{border:1px solid var(--line);border-radius:99px;padding:0 18px;min-height:42px;background:var(--card);color:var(--ink);font-weight:600}
+    .secondary:hover{background:var(--sage);border-color:#bcd3ee}
+    .danger{border:1px solid #ecc9c4;border-radius:99px;padding:0 16px;min-height:38px;background:var(--card);color:var(--rose);font-weight:600}
+    .danger:hover{background:var(--rose-bg)}
+    .status{min-height:22px;margin-top:12px;font-size:14px;font-weight:500;color:var(--rose)}.status.ok{color:var(--green)}
+    /* shell */
+    .shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+    .side{padding:28px 20px;display:flex;flex-direction:column;gap:34px;position:sticky;top:0;height:100vh;border-right:1px solid var(--line)}
+    .tabs{display:flex;flex-direction:column;gap:6px}
+    .tab{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:15px;padding:12px 18px;border-radius:99px;text-align:left}
+    .tab:hover{background:#e6edf5;color:var(--ink)}
+    .tab.active{background:var(--sage);color:var(--green-d)}
+    .logout{margin-top:auto;border:0;background:transparent;color:var(--muted);font-weight:600;padding:12px 18px;border-radius:99px;text-align:left}
+    .logout:hover{background:#e6edf5;color:var(--ink)}
+    .content{padding:clamp(22px,4vw,52px);max-width:1280px;width:100%}
+    .heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:34px}
+    .heading h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.6vw,56px);letter-spacing:-.03em;line-height:1.02;margin:0}
+    .heading p{margin:10px 0 0;color:var(--muted);font-size:17px}
+    .metrics{display:flex;gap:clamp(24px,5vw,72px);margin-bottom:38px;flex-wrap:wrap}
+    .metric{padding-left:18px;border-left:2px solid var(--sage)}
+    .metric span{display:block;color:var(--muted);font-size:14px;font-weight:500}
+    .metric strong{display:block;font-family:var(--serif);font-weight:400;font-size:54px;line-height:1.05;letter-spacing:-.03em;margin-top:2px}
+    .metric:last-child{border-left-color:#ecc9c4}.metric:last-child strong{color:var(--rose)}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(18px,2.4vw,28px);box-shadow:0 14px 40px #1b2f4a0d}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+    .section-title h2{font-family:var(--serif);font-weight:400;font-size:26px;letter-spacing:-.02em;margin:0}
+    .session-layout,.appointments-grid{display:grid;grid-template-columns:minmax(260px,350px) minmax(0,1fr);gap:22px;align-items:start}
+    .session-list{display:grid;gap:6px;max-height:72vh;overflow:auto}
+    .session-button{width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;background:transparent;color:var(--ink)}
+    .session-button:hover{background:var(--paper)}
+    .session-button[aria-current=true]{background:var(--sage)}
+    .session-button strong{display:block;font-size:15px;margin-bottom:4px}.session-meta{font-size:12px;color:var(--muted)}
+    .badge{display:inline-flex;border-radius:99px;background:var(--rose-bg);color:var(--rose);padding:4px 11px;font-size:12px;font-weight:600;margin-top:9px}
+    .empty{color:var(--muted);font-size:15px;padding:16px 6px;margin:0}
+    .detail-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:20px}
+    .detail-heading h2{font-family:var(--serif);font-weight:400;font-size:34px;letter-spacing:-.025em;margin:0}.detail-heading p{color:var(--muted);font-size:13px;margin:6px 0 0}
+    .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+    .subcard{background:var(--paper);border-radius:22px;padding:20px}
+    .subcard h3{margin:0 0 14px;font-family:var(--serif);font-weight:400;font-size:20px}
+    .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .fact span{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}.fact strong{font-size:14px;overflow-wrap:anywhere;font-weight:600}
+    .intake-list{display:grid;gap:12px}.intake-row{font-size:14px;line-height:1.5}.intake-row strong{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-bottom:1px}
+    .transcript{max-height:440px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+    .bubble{max-width:88%;padding:11px 16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
+    .bubble.patient{align-self:flex-end;background:var(--pill);color:#fff;border-radius:20px 20px 6px 20px}
+    .bubble.assistant{align-self:flex-start;background:var(--sage);border-radius:20px 20px 20px 6px}
+    .review{margin-top:18px;padding-top:6px}.review textarea{min-height:80px;resize:vertical}
+    .review-actions{display:flex;gap:10px}
+    .appointment-list{display:grid;gap:10px}
+    .appointment{display:flex;justify-content:space-between;gap:14px;align-items:center;background:var(--paper);border-radius:20px;padding:14px 18px}
+    .appointment strong{display:block;font-size:14px}.appointment small{display:block;color:var(--muted);margin-top:4px;line-height:1.45;font-size:13px}
+    .appointment .time{font-family:var(--serif);font-size:19px;color:var(--green-d);white-space:nowrap}
+    .appointment.unavailable{background:transparent;border:1.5px dashed #c9d4e0}.appointment.unavailable .time{color:var(--muted)}
+    .form-note{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+    .call-panel{margin-top:22px}.call-panel form{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+    .call-panel .field{flex:1;min-width:170px;margin:0}
+    @media(max-width:960px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px;padding:16px;border-right:0;border-bottom:1px solid var(--line)}.tabs{flex-direction:row;order:3;width:100%}.tab{flex:1;text-align:center}.logout{margin:0 0 0 auto}.session-layout,.appointments-grid{grid-template-columns:1fr}.session-list{max-height:34vh}.detail-grid{grid-template-columns:1fr}}
+    @media(max-width:600px){.heading{align-items:flex-start;flex-direction:column}.metric strong{font-size:44px}}
+  </style>
+</head>
+<body>
+  <main class="login-wrap" id="loginView" hidden>
+    <section class="login-card">
+      <div class="brand"><span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></span>Medbrief</div>
+      <h1>Welcome back</h1>
+      <p>Sign in to review patient intake and manage appointments.</p>
+      <p class="demo-login">Demo credentials: <strong>admin</strong> / <strong>admin123</strong>. Demo only; change these before any public deployment and never use real patient information.</p>
+      <form id="loginForm">
+        <div class="field"><label for="username">Username</label><input id="username" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <div class="status" id="loginStatus" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div class="shell" id="appView" hidden>
+    <aside class="side">
+      <div class="brand"><span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></span>Medbrief</div>
+      <nav class="tabs" aria-label="Dashboard sections">
+        <button class="tab active" data-tab="sessionsPage">Patient sessions</button>
+        <button class="tab" data-tab="appointmentsPage">Appointments</button>
+      </nav>
+      <button class="logout" id="logout" hidden>Sign out</button>
+    </aside>
+    <main class="content">
+      <section class="heading">
+        <div><h1 id="greeting">Welcome back</h1><p>Here’s what patients have shared, and how the schedule looks.</p></div>
+        <button class="secondary" id="refresh">Refresh dashboard</button>
+      </section>
+      <section class="metrics" aria-label="Dashboard overview">
+        <article class="metric"><span>Patient sessions</span><strong id="sessionCount">—</strong></article>
+        <article class="metric"><span>Appointments on selected day</span><strong id="appointmentCount">—</strong></article>
+        <article class="metric"><span>Needs staff follow-up</span><strong id="followupCount">—</strong></article>
+      </section>
+
+      <section id="sessionsPage">
+        <div class="session-layout">
+          <section class="panel">
+            <div class="section-title"><h2>Recent sessions</h2><button class="secondary" id="loadSessions">Refresh</button></div>
+            <div class="session-list" id="sessions"><p class="empty">Loading sessions…</p></div>
+          </section>
+          <section class="panel" id="sessionDetail"><div class="empty">Select a session to see the patient profile, intake, and conversation.</div></section>
+        </div>
+      </section>
+
+      <section id="appointmentsPage" hidden>
+        <div class="appointments-grid">
+          <section class="panel">
+            <div class="section-title"><h2>Schedule controls</h2></div>
+            <div class="field" style="margin-top:0"><label for="appointmentDate">Appointment date</label><input id="appointmentDate" type="date"></div>
+            <form id="blockForm">
+              <div class="field"><label for="availableSlot">Available slot to block</label><select id="availableSlot" required><option value="">Choose a time</option></select></div>
+              <div class="field"><label for="blockReason">Reason (optional)</label><input id="blockReason" maxlength="200" placeholder="Unavailable"></div>
+              <button class="primary" type="submit">Mark slot unavailable</button>
+            </form>
+            <p class="form-note">Blocked times are removed from patient booking options straight away. Reopen a blocked slot from the schedule list.</p>
+            <div class="status" id="appointmentStatus" role="status" aria-live="polite"></div>
+          </section>
+          <section class="panel">
+            <div class="section-title"><h2 id="scheduleTitle">Appointments</h2><button class="secondary" id="loadAppointments">Refresh</button></div>
+            <div class="appointment-list" id="appointments"><p class="empty">Choose a date to view its schedule.</p></div>
+          </section>
+        </div>
+        <section class="panel call-panel">
+          <div class="section-title"><h2>Start an Exotel call</h2></div>
+          <form id="callForm">
+            <div class="field"><label for="phone">Patient phone</label><input id="phone" type="tel" maxlength="32" placeholder="+91…" required></div>
+            <div class="field"><label for="callSpecialty">Department</label><select id="callSpecialty"><option>General Medicine</option><option>Orthopaedics</option><option>Dermatology</option><option>Cardiology</option></select></div>
+            <div class="field"><label for="callLanguage">Language</label><select id="callLanguage"><option>English</option><option>Hindi</option><option>Marathi</option></select></div>
+            <button class="primary" type="submit">Start call</button>
+          </form>
+          <p class="form-note">The call begins with AI disclosure and verbal consent. Do not enter clinical details here.</p>
+        </section>
+      </section>
+      <div class="status" id="appStatus" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let activeSession = null;
+    const labels = {
+      name:"Name", age:"Age", gender:"Gender", phone_number:"Phone", height:"Height", weight:"Weight",
+      preferred_language:"Preferred language", primary_complaint:"Reason for visit", symptoms:"Symptoms",
+      affected_area:"Affected area", onset:"Onset", duration:"Duration", frequency:"Frequency",
+      patient_reported_severity:"Patient-reported severity", associated_symptoms:"Other symptoms",
+      medical_history:"Medical history", previous_surgeries:"Previous surgeries", injury_history:"Injury history",
+      mobility_difficulties:"Mobility", current_medications:"Current medications", known_allergies:"Known allergies",
+      allergy_status:"Allergy status", previous_treatments:"Previous treatment",
+      previous_skin_conditions:"Previous skin conditions", itching_or_pain:"Itching or pain",
+      previous_consultations:"Previous consultations", previous_investigations:"Previous investigations",
+      symptom_pattern:"Symptom pattern", previous_cardiac_investigations:"Cardiac investigations",
+      missing_information:"Still to ask", uncertain_information:"Needs confirmation"
+    };
+    function localDate() {
+      const now = new Date();
+      return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+    function setStatus(id, message, ok = false) {
+      const element = $(id); element.textContent = message; element.classList.toggle("ok", ok);
+    }
+    async function request(url, options = {}) {
+      const response = await fetch(url, { credentials:"same-origin", ...options,
+        headers:{ ...(options.headers || {}) } });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || "The request could not be completed.");
+      return data;
+    }
+    function showDashboard() {
+      $("loginView").hidden = true; $("appView").hidden = false; $("logout").hidden = false;
+      $("appointmentDate").value = $("appointmentDate").value || localDate();
+      loadSessions(); loadAppointments(); loadAvailability();
+    }
+    function showLogin() {
+      $("loginView").hidden = false; $("appView").hidden = true; $("logout").hidden = true;
+    }
+    function addFact(parent, label, value) {
+      if (value === undefined || value === null || value === "") return;
+      const item = document.createElement("div"); item.className = "fact";
+      const name = document.createElement("span"); name.textContent = label;
+      const content = document.createElement("strong"); content.textContent = Array.isArray(value) ? value.join(", ") : String(value);
+      item.append(name, content); parent.append(item);
+    }
+    function addSubcard(parent, title, className = "subcard") {
+      const card = document.createElement("section"); card.className = className;
+      const heading = document.createElement("h3"); heading.textContent = title;
+      card.append(heading); parent.append(card); return card;
+    }
+    function formatDate(value) {
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? "Time not recorded" : parsed.toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
+    }
+    function formatAppointmentTime(item) {
+      const parsed = new Date(item.start_at);
+      if (Number.isNaN(parsed.getTime())) return "Time not recorded";
+      return parsed.toLocaleString([], {dateStyle:"medium", timeStyle:"short", timeZone:item.timezone || undefined});
+    }
+    async function loadSessions() {
+      const list = $("sessions"); list.replaceChildren();
+      try {
+        const data = await request("/api/staff/sessions");
+        $("sessionCount").textContent = data.sessions.length;
+        $("followupCount").textContent = data.sessions.filter(item => item.needs_human).length;
+        if (!data.sessions.length) { list.innerHTML = '<p class="empty">No sessions have been recorded yet.</p>'; return; }
+        data.sessions.forEach(record => {
+          const button = document.createElement("button"); button.type = "button"; button.className = "session-button";
+          button.dataset.id = record.session_id;
+          const title = document.createElement("strong"); title.textContent = record.patient?.name || "Patient not identified";
+          const meta = document.createElement("span"); meta.className = "session-meta";
+          meta.textContent = `${record.specialty || "General Medicine"} · ${record.channel || "session"} · ${formatDate(record.started_at)}`;
+          button.append(title, meta);
+          if (record.needs_human) { const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = record.urgent_escalation ? "Urgent follow-up" : "Staff follow-up"; button.append(badge); }
+          button.addEventListener("click", () => openSession(record.session_id, button));
+          list.append(button);
+        });
+      } catch (error) {
+        if (error.message.includes("sign in")) { showLogin(); return; }
+        list.innerHTML = ""; const message = document.createElement("p"); message.className = "empty"; message.textContent = error.message; list.append(message);
+      }
+    }
+    async function openSession(id, button) {
+      document.querySelectorAll(".session-button").forEach(item => item.removeAttribute("aria-current"));
+      button.setAttribute("aria-current", "true"); activeSession = id;
+      const target = $("sessionDetail"); target.innerHTML = '<p class="empty">Loading patient details…</p>';
+      try {
+        const record = await request(`/api/staff/sessions/${encodeURIComponent(id)}`);
+        target.replaceChildren();
+        const header = document.createElement("div"); header.className = "detail-heading";
+        const heading = document.createElement("div"); const name = document.createElement("h2");
+        name.textContent = record.patient?.name || "Patient not identified";
+        const meta = document.createElement("p"); meta.textContent = `${record.specialty || "General Medicine"} · ${record.channel || "session"} · ${formatDate(record.started_at)} · ${record.status || "unknown"}`;
+        heading.append(name, meta); header.append(heading); target.append(header);
+        const grid = document.createElement("div"); grid.className = "detail-grid"; target.append(grid);
+        const profile = addSubcard(grid, "Patient profile");
+        const facts = document.createElement("div"); facts.className = "facts"; profile.append(facts);
+        for (const key of ["name","age","gender","phone_number","height","weight","preferred_language"]) addFact(facts, labels[key], record.patient?.[key]);
+        if (!facts.children.length) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "No registration details were collected."; profile.append(empty); }
+        const visit = addSubcard(grid, "Visit details");
+        const intake = document.createElement("div"); intake.className = "intake-list"; visit.append(intake);
+        const report = {
+          ...(record.summary?.patient_reported || {}),
+          ...(record.intake || {})
+        };
+        Object.entries(report).forEach(([key, value]) => {
+          if (value === "" || value === null || value === undefined) return;
+          const row = document.createElement("div"); row.className = "intake-row";
+          const label = document.createElement("strong"); label.textContent = labels[key] || key.replaceAll("_", " ");
+          const text = document.createElement("span"); text.textContent = Array.isArray(value) ? value.join(", ") : String(value);
+          row.append(label, text); intake.append(row);
+        });
+        if (!intake.children.length) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "No visit details were collected."; visit.append(empty); }
+        const transcriptCard = addSubcard(target, "Conversation transcript");
+        const transcript = document.createElement("div"); transcript.className = "transcript"; transcriptCard.append(transcript);
+        (record.transcript || []).forEach(line => {
+          const bubble = document.createElement("div"); bubble.className = `bubble ${line.speaker === "PATIENT" ? "patient" : "assistant"}`;
+          bubble.textContent = `${line.speaker === "PATIENT" ? "Patient" : "Medbrief"} · ${formatDate(line.timestamp)}\n${line.text}`;
+          transcript.append(bubble);
+        });
+        if (!transcript.children.length) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "No transcript available."; transcript.append(empty); }
+        const review = document.createElement("section"); review.className = "review";
+        const note = document.createElement("textarea"); note.id = "reviewNote"; note.maxLength = 1000; note.placeholder = "Optional staff review note";
+        const save = document.createElement("button"); save.type = "button"; save.className = "secondary"; save.textContent = "Mark reviewed";
+        save.addEventListener("click", async () => {
+          try { await request(`/api/staff/sessions/${encodeURIComponent(id)}/review`, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({corrections:note.value.trim() ? [note.value.trim()] : []}) }); setStatus("appStatus", "Session marked as reviewed.", true); }
+          catch (error) { setStatus("appStatus", error.message); }
+        });
+        const actions = document.createElement("div"); actions.className = "review-actions"; actions.append(save);
+        const label = document.createElement("label"); label.className = "field"; label.textContent = "Staff note"; label.append(note);
+        review.append(label, actions); target.append(review);
+      } catch (error) { target.textContent = error.message; }
+    }
+    async function loadAvailability() {
+      const date = $("appointmentDate").value; const select = $("availableSlot"); select.replaceChildren();
+      const placeholder = document.createElement("option"); placeholder.value = ""; placeholder.textContent = "Choose a time"; select.append(placeholder);
+      if (!date) return;
+      try {
+        const data = await request(`/api/appointments/availability?date=${encodeURIComponent(date)}`);
+        data.slots.forEach(slot => { const option = document.createElement("option"); option.value = slot.start_at; option.textContent = `${slot.label} (${slot.timezone})`; select.append(option); });
+        if (!data.slots.length) { const option = document.createElement("option"); option.disabled = true; option.textContent = "No available slots"; select.append(option); }
+      } catch (error) { setStatus("appointmentStatus", error.message); }
+    }
+    async function loadAppointments() {
+      const date = $("appointmentDate").value || localDate();
+      $("scheduleTitle").textContent = `Schedule · ${new Date(`${date}T12:00:00`).toLocaleDateString([], {dateStyle:"full"})}`;
+      const list = $("appointments"); list.replaceChildren();
+      try {
+        const data = await request(`/api/staff/appointments?date=${encodeURIComponent(date)}`);
+        const items = data.appointments || [];
+        $("appointmentCount").textContent = items.filter(item => item.status === "booked").length;
+        if (!items.length) { list.innerHTML = '<p class="empty">Nothing scheduled for this day.</p>'; return; }
+        items.forEach(item => {
+          const row = document.createElement("article"); row.className = `appointment ${item.status === "unavailable" ? "unavailable" : ""}`;
+          const info = document.createElement("div");
+          const title = document.createElement("strong"); title.textContent = item.status === "unavailable" ? "Unavailable slot" : item.patient?.name || "Patient appointment";
+          const details = document.createElement("small");
+          details.textContent = item.status === "unavailable" ? (item.reason || "Blocked by staff") : `${item.specialty || "General Medicine"} · ${item.phone_number || "No phone"} · ${item.channel || "session"}`;
+          info.append(title, details);
+          const time = document.createElement("span"); time.className = "time"; time.textContent = formatAppointmentTime(item);
+          row.append(info, time);
+          if (item.status === "unavailable") {
+            const remove = document.createElement("button"); remove.className = "danger"; remove.textContent = "Reopen";
+            remove.addEventListener("click", async () => {
+              try { await request(`/api/staff/appointments/${encodeURIComponent(item.appointment_id)}`, {method:"DELETE"}); await loadAppointments(); await loadAvailability(); setStatus("appointmentStatus", "Slot reopened for booking.", true); }
+              catch (error) { setStatus("appointmentStatus", error.message); }
+            });
+            row.append(remove);
+          }
+          list.append(row);
+        });
+      } catch (error) { if (error.message.includes("sign in")) { showLogin(); return; } list.textContent = error.message; }
+    }
+    document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(item => item.classList.toggle("active", item === tab));
+      $("sessionsPage").hidden = tab.dataset.tab !== "sessionsPage";
+      $("appointmentsPage").hidden = tab.dataset.tab !== "appointmentsPage";
+    }));
+    $("loginForm").addEventListener("submit", async event => {
+      event.preventDefault(); setStatus("loginStatus", "Signing in…", true);
+      try {
+        await request("/api/staff/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({username:$("username").value, password:$("password").value})});
+        $("password").value = ""; showDashboard();
+      } catch (error) { setStatus("loginStatus", error.message); }
+    });
+    $("logout").addEventListener("click", async () => { try { await request("/api/staff/logout", {method:"POST"}); } finally { showLogin(); } });
+    $("refresh").addEventListener("click", () => { loadSessions(); loadAppointments(); loadAvailability(); });
+    $("loadSessions").addEventListener("click", loadSessions);
+    $("loadAppointments").addEventListener("click", () => { loadAppointments(); loadAvailability(); });
+    $("appointmentDate").addEventListener("change", () => { loadAppointments(); loadAvailability(); });
+    $("blockForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!$("availableSlot").value) { setStatus("appointmentStatus", "Choose an available slot first."); return; }
+      try {
+        await request("/api/staff/appointments/unavailable", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({start_at:$("availableSlot").value, reason:$("blockReason").value.trim() || "Unavailable"})});
+        $("blockReason").value = ""; setStatus("appointmentStatus", "Slot marked unavailable.", true); await loadAppointments(); await loadAvailability();
+      } catch (error) { setStatus("appointmentStatus", error.message); }
+    });
+    $("callForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        const result = await request("/api/call", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({phone_number:$("phone").value.trim(), specialty:$("callSpecialty").value, language:$("callLanguage").value, consent:false})});
+        setStatus("appStatus", `Call started. Reference: ${result.call_id}`, true);
+      } catch (error) { setStatus("appStatus", error.message); }
+    });
+    (function(){const h=new Date().getHours();$("greeting").textContent=h<12?"Good morning":h<17?"Good afternoon":"Good evening";})();
+    $("appointmentDate").value = localDate();
+    request("/api/staff/me").then(showDashboard).catch(showLogin);
+  </script>
+</body>
+</html>
